@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Falcn</title>
+<meta name="description" content="Why I built Falcn, an iPhone app that finds non-vegetarian ingredients on food labels.">
+<link rel="icon" type="image/png" href="img/logo.png">
+<style>
+:root{color-scheme:light;--paper:#e9e1d2;--row:#f7f2e9;--ink:#33201a;--brown:#7d3b25;--mark:#f5cd22}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--paper);color:var(--ink);font:20px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hanken Grotesk","Segoe UI",sans-serif;overflow-x:clip}
+main{min-height:100dvh;display:grid;grid-template-columns:58fr 42fr;grid-template-rows:1fr auto auto 1fr;position:relative;overflow:hidden}
+.pics{grid-area:1/1/5/2;position:relative;overflow:hidden}.fade{overflow:hidden;-webkit-mask:var(--f);mask:var(--f);--f:linear-gradient(90deg,#000 72%,transparent)}
+.pics>*{position:absolute;inset:0}.pics img{display:block;max-width:none}
+.aisle,.falcon{width:100%;height:100%;object-fit:cover}
+.aisle{transition:transform 1.6s cubic-bezier(.3,.7,.2,1),filter 1.6s cubic-bezier(.3,.7,.2,1)}
+[data-s="1"] .aisle{transform:scale(2.3);filter:blur(2.5px)}[data-s="2"] .aisle,[data-s="3"] .aisle{transform:scale(6);filter:blur(6px)}
+.fw{opacity:0;transition:opacity .4s ease-in-out;overflow:hidden}[data-s="2"] .fw{opacity:1;transition-duration:.3s}
+.falcon{object-position:50% 12%;transform:scale(9);transition:transform .4s}[data-s="2"] .falcon{transform:none;animation:out 1.9s .1s both}
+.tried{opacity:0;transition:opacity .4s;display:grid;place-items:center;pointer-events:none}[data-s="1"] .tried{opacity:1;transition-delay:.15s}
+.cards{position:relative;width:370px;height:398px;zoom:var(--z,1)}
+.card{position:absolute;width:230px;background:var(--row);color:#1a1716;border-radius:18px;padding:11px 13px;font-size:14px;line-height:1.25;display:grid;gap:6px}
+.card>b{font-size:13px;font-weight:600;color:#55555c}.card:nth-child(1){right:0;top:0;rotate:2deg}.card:nth-child(2){left:0;top:155px;rotate:-2.5deg}.card:nth-child(3){right:0;top:292px;rotate:1.5deg}
+.card p{font-size:11.5px;font-weight:700;display:flex;gap:5px}.card p span{background:var(--mark);color:var(--ink);border-radius:4px;padding:3px 5px;white-space:nowrap}
+.ask{display:grid;justify-items:end;gap:5px;margin-top:-20px}.ask img{width:118px;height:52px;object-fit:cover;object-position:50% 0;border-radius:12px}.ask span{background:var(--paper);border-radius:14px;padding:6px 11px}
+.code{background:var(--paper);border-radius:9px;padding:7px 16px;position:relative}.code svg{display:block;width:100%;height:36px}.code i{position:absolute;left:7px;right:7px;top:24px;height:2.5px;background:red;animation:line 1.2s ease-in-out infinite alternate}
+.up{height:7px;border-radius:4px;background:var(--paper);overflow:hidden}.up i{display:block;height:100%;width:85%;border-radius:4px;background:#8a8a94;animation:up 5s infinite}
+.demo{opacity:0;transition:opacity .35s;background:var(--paper)}[data-s="3"] .demo{opacity:1}
+.hand{position:absolute;inset:0;animation:hand 5s linear infinite}
+.pack{position:absolute;inset:0;visibility:hidden}.pack.on{visibility:visible}
+.im{position:absolute}.im img{width:100%;height:100%}.im svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.im polygon{fill:none;stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.on.go .im{animation:look 2.5s linear both}.on.go polygon,.on.go .res{animation:found 2.5s linear both}
+.res{position:absolute;left:40px;bottom:40px;width:min(380px,100% - 80px);border-radius:22px;padding:14px 18px;font-size:16px;line-height:1.35;box-shadow:0 6px 18px #0002}.res b.t{display:block;font-size:20px}.res b.t+span{margin-top:3px}.res span{display:block}
+.words{grid-area:2/2;display:grid;padding:0 clamp(28px,4vw,72px) 0 clamp(16px,2vw,32px)}
+.words>section{grid-area:1/1;align-self:end;max-width:560px;opacity:0;transform:translateX(40px);visibility:hidden;transition:opacity .3s,transform .5s cubic-bezier(.3,.7,.2,1),visibility 0s .3s}
+.words>section.past{transform:translateX(-40px)}.words>section.on{opacity:1;transform:none;visibility:visible;transition-delay:.05s,.05s,0s}
+h1,h2{font-size:clamp(34px,4.1vw,60px);line-height:1.14;letter-spacing:-.022em;font-weight:700;text-wrap:balance}.words p{margin-top:14px;font-size:clamp(20px,1.65vw,24px);text-wrap:pretty}
+.m{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 96%/100% .13em}.on .m.d{animation:mark .7s .35s ease-out both}.on .m.f{animation:mark .5s ease-out both}
+.want small{display:block;font-size:clamp(20px,1.65vw,24px);letter-spacing:0;margin-bottom:8px}.want i{font-style:normal;display:table;border-radius:8px;padding:2px 10px;margin:0 0 7px -10px;background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 0/100% 100%}.on.want i{animation:band .65s .7s ease-in-out both}.on.want i+i{animation-delay:1.3s}
+.nav{grid-area:3/2;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;max-width:calc(560px + clamp(44px,6vw,104px));margin-top:32px;padding:0 clamp(28px,4vw,72px) 0 clamp(16px,2vw,32px)}
+.dots{display:flex;gap:8px}.dots i{width:9px;height:9px;border-radius:5px;background:var(--ink);opacity:.25;transition:.35s}.dots i.on{width:26px;opacity:1}
+button,.pf{font-family:inherit;font-size:18px;font-weight:600;line-height:1;cursor:pointer;border:0}
+#next{min-height:52px;padding:0 28px;border-radius:26px;background:var(--brown);color:#fff;transition:scale .15s}#next:active{scale:.96}
+.soon{font-weight:700;font-size:18px;display:flex;align-items:center;min-height:52px}[hidden]{display:none!important}
+#back,.pf{position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top));background:var(--row);color:var(--ink);height:44px;border-radius:22px;display:grid;place-items:center}
+#back{left:20px;width:44px;padding:0}.pf{right:20px;padding:0 18px;font-size:16px;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:820px),(max-aspect-ratio:1/1){main{grid-template-columns:100%;grid-template-rows:minmax(220px,1fr) auto auto}.pics{grid-area:1/1;margin-bottom:-24px}.fade{--f:linear-gradient(#000 max(70%,100% - 150px),#0005 calc(100% - 65px),transparent 98%)}
+.words{grid-area:2/1;padding:0 28px;position:relative}.words>section{align-self:start;max-width:640px}.nav{grid-area:3/1;padding:0 28px;margin:26px 0 max(20px,env(safe-area-inset-bottom));max-width:none}.words p{font-size:19px;margin-top:10px}.want small{font-size:19px}
+.res{left:28px;right:28px;width:auto;max-width:460px;bottom:40px;font-size:14px;padding:11px 15px}.res b.t{font-size:17px}.tried{padding:64px 0 34px}.words{transition:height .5s cubic-bezier(.3,.7,.2,1)}}
+@media(max-width:820px) and (max-height:700px){h1,h2{font-size:29px}.words p,.want small{font-size:17px}}
+@keyframes out{0%{transform:scale(9)}12.5%{transform:scale(8.3)}25%{transform:scale(6.6)}37.5%{transform:scale(4.6)}50%{transform:scale(3)}62.5%{transform:scale(1.95)}75%{transform:scale(1.4)}87.5%{transform:scale(1.1)}100%{transform:none}}
+@keyframes mark{from{background-size:0 .13em}}@keyframes band{from{background-size:0 100%}}
+@keyframes line{from{transform:translateY(-17px)}to{transform:translateY(17px)}}
+@keyframes up{0%{transform:translateX(-95%);animation-timing-function:ease-out}72%,94%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes look{0%{filter:blur(5px);scale:1.04}5%{filter:none;scale:1.015}94%{filter:none;scale:1.015}100%{filter:blur(7px);scale:1.05}}
+@keyframes found{0%,4%{opacity:0;translate:0 10px}6.5%,100%{opacity:1;translate:none}}
+@keyframes hand{0%,100%{transform:none}9%{transform:translate(2.6px,-1.8px) rotate(.16deg)}21%{transform:translate(1px,-4.6px) rotate(-.1deg)}34%{transform:translate(-3.4px,-2px) rotate(-.32deg)}46%{transform:translate(-5px,1.6px) rotate(-.12deg)}59%{transform:translate(-1.6px,3px) rotate(.2deg)}72%{transform:translate(3px,2px) rotate(.34deg)}86%{transform:translate(3.6px,-.6px) rotate(.12deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.aisle{transform:none!important}.falcon{transform:none}.up i{width:60%}}
+</style></head><body><main id="app" data-s="0">
+<button id="back" type="button" aria-label="Back" hidden><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg></button>
+<a class="pf" href="https://bouchra-portfolio.vercel.app/">My portfolio</a>
+<div class="pics" id="pics" aria-hidden="true"><div class="fade"><img class="aisle" src="img/aisle.jpg" alt=""></div><div class="tried"><div class="cards">
+<div class="card"><b>AI chat</b><div class="ask"><img src="img/label.jpg" alt=""><span>Is this vegetarian?</span></div><p><span>Needs internet</span><span>Double-check it</span></p></div>
+<div class="card"><b>Barcode scanner</b><div class="code"><svg id="bars" preserveAspectRatio="none"></svg><i></i></div><p><span>Watch ad first</span><span>No explanation</span></p></div>
+<div class="card"><b>Ingredient app</b><strong>Uploading your photo…</strong><div class="up"><i></i></div><p><span>Not real-time</span><span>Often has ads</span></p></div></div></div>
+<div class="fw fade"><img class="falcon" id="falcon" src="img/falcon-down.jpg" alt=""></div><div class="demo"><div class="fade" style="position:absolute;inset:0"><div class="hand" id="hand"></div></div><div id="cards"></div></div></div>
+<div class="words" id="words">
+<section><h1>I’ve <span class="m d">wasted years</span> reading labels</h1><p>It looks vegetarian, but there’s no veg label, so I read every single ingredient… and sometimes, there’s a word I don’t understand, and I have to put it back&nbsp;:(</p></section>
+<section><h2>I tried <span class="m">every solution</span></h2><p>AI needed internet, and I couldn’t trust it blindly. Other apps required ads and didn’t explain their answers. None of them worked in real time.</p></section>
+<section class="want"><h2><small>I simply wanted</small><i>best speed</i> <i>best accuracy</i></h2><p>…exactly the way a falcon picks its prey. I’m a software engineer, so I built Falcn. It works in real time, explains why, works offline and has no ads&nbsp;:)</p></section>
+<section><h2>Now I get <span class="m f">instant</span>, <span class="m f">accurate</span> answers without even a button press</h2></section></div>
+<div class="nav"><div class="dots" id="dots" role="img"><i></i><i></i><i></i><i></i></div><button id="next" type="button">Next</button><span class="soon" id="soon" hidden>Coming soon to iPhone</span></div>
+</main><script>{
+const $=i=>document.getElementById(i),app=$('app'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let now=0,x=0,b='';[3,1,2,1,1,3,2,1,1,2,3,1,1,1,2,2,1,3,1,2,1,1,2,3,1,2,1,1,3,1,2,1,2,1,1,3].forEach((w,i)=>{if(i%2===0)b+=`<rect x="${x}" width="${w}" height="1"/>`;x+=w});$('bars').setAttribute('viewBox',`0 0 ${x} 1`);$('bars').innerHTML=b;
+// Name, width/height, then width, x and y on a screen 390 points wide, the lowest mark, colours, words, boxes. The same numbers as in the app.
+const P=[['eggs',500,-14,-88,'#d4122e','#a90f27','#fff','Not vegetarian',[['Carmines','Red colour made from insects']],['.4893,.7012 .6616,.7036 .6606,.7425 .4883,.7401'],.7425],
+['icecream',690,-10,-22,'#ea7a00','#f0a03a','#201200','Source unclear',[['E471','Could be animal fat'],['Flavouring','Label doesn’t say the source']],['.0655,.4505 .1375,.449 .1385,.4835 .0665,.485','.06,.5215 .177,.519 .178,.552 .061,.5545','.381,.5135 .516,.5105 .517,.5465 .382,.5495'],.5545],
+['pesto',450,-6,-20,'#d4122e','#a90f27','#fff','Not vegetarian',[['Parmigiano Reggiano','Traditionally made with animal rennet']],['.3606,.4969 .6988,.4969 .6988,.548 .3606,.548'],.548],
+['carton',600,-190,-96,'','#dff3d3','#0f2d17','Suitable for vegetarians',[],[],0]];
+$('hand').innerHTML=P.map(p=>`<div class="pack"><div class="im"><img src="img/scan-${p[0]}.jpg" alt=""><svg viewBox="0 0 1 1" preserveAspectRatio="none">${p[9].map(q=>`<polygon points="${q}" stroke="${p[4]}"/>`).join('')}</svg></div></div>`).join('');
+$('cards').innerHTML=P.map(p=>`<div class="pack"><div class="res" style="background:${p[5]};color:${p[6]}"><b class="t">${p[7]}</b>${p[8].map(i=>`<span><b>${i[0]}</b>: ${i[1]}</span>`).join('')}</div></div>`).join('');
+const fit=()=>{$('words').style.height=getComputedStyle($('pics')).marginBottom==='0px'?'':$('words').children[now].offsetHeight+'px'};
+const place=()=>{fit();const W=$('pics').clientWidth,H=$('pics').clientHeight,narrow=getComputedStyle($('pics')).marginBottom!=='0px';
+ $('app').style.setProperty('--z',Math.min((H-(narrow?98:130))/398,(W-20)/370*(narrow?1:.8),1.6).toFixed(3));
+ // The eye stays in place while the camera moves out of it.
+ const f=$('falcon'),r=f.naturalWidth/f.naturalHeight||.75,h=Math.max(H,W/r),w=h*r;f.style.transformOrigin=`${(W-w)/2+w*.68}px ${(H-h)*.12+h*.246}px`;
+ const k=narrow?Math.min(W/390,1.5):Math.min(W/390,1.75);[...$('hand').children].forEach((d,i)=>{const p=P[i],im=d.firstChild,g=im.firstChild,a=g.naturalHeight/g.naturalWidth||1,c=$('cards').children[i].firstChild,top=c.offsetTop;
+  let w=Math.max(p[1]*k,W-p[2]*k+12);const s=w*a,up=Math.max(p[3]*k+p[10]*s+18-top,0);w*=Math.max((H-p[3]*k+up+12)/s,1);const y=p[3]*k-Math.max(p[3]*k+p[10]*w*a+18-top,0);
+  im.style.cssText=`left:${p[2]*k}px;top:${y}px;width:${w}px;height:${w*a}px`})};
+let turn=0,timer;const pack=n=>{turn=n;for(const l of[$('hand'),$('cards')])[...l.children].forEach((d,i)=>{d.classList.remove('on','go');if(i===n){void d.offsetWidth;d.classList.add('on');if(!still)d.classList.add('go')}})};
+const show=n=>{if(n<0||n>3)return;now=n;app.dataset.s=n;[...$('words').children].forEach((s,i)=>{s.classList.toggle('on',i===n);s.classList.toggle('past',i<n);s.inert=i!==n});fit();
+ [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===n));$('dots').setAttribute('aria-label',`Page ${n+1} of 4`);$('back').hidden=n===0;$('next').hidden=n===3;$('soon').hidden=n!==3;
+ clearInterval(timer);if(n===3){pack(0);if(!still)timer=setInterval(()=>pack((turn+1)%P.length),2500)}};
+$('next').onclick=()=>show(now+1);$('back').onclick=()=>show(now-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(now+1);if(e.key==='ArrowLeft')show(now-1)});
+let tx,ty;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)show(now+(dx<0?1:-1))},{passive:true});
+let last=0;addEventListener('wheel',e=>{if(document.documentElement.scrollHeight>innerHeight+2||e.ctrlKey)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX,t=Date.now();if(Math.abs(d)<12)return;if(t-last>900){last=t;show(now+(d>0?1:-1))}else if(t-last>450)last=t-450},{passive:true});
+new ResizeObserver(place).observe($('pics'));addEventListener('load',place);for(const i of document.images)i.addEventListener('load',place);
+show(Math.min(3,Math.max(0,(+location.hash.slice(1)||1)-1)));place();
+}</script></body></html>
